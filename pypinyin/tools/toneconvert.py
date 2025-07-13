@@ -65,24 +65,17 @@ def convert(action, args):
 
 
 def get_parser():
-    parser = ArgumentParser()
-
-    if PY2 or sys.version_info < (3, 7):
-        subparser = parser.add_subparsers()
-    else:
-        subparser = parser.add_subparsers(required=True, title='subcommands')
-
-    for key in ACTIONS.keys():
-        name = key.replace('_', '-')
-        func = partial(convert, key)
-        p = subparser.add_parser(
-            name,
-            help='call pypinyin.contrib.tone_convert.{}() with inputs'.format(key))
-        p.set_defaults(func=func)
-        p.add_argument('inputs', nargs='+')
-
+    """Create and return the command line argument parser."""
+    parser = ArgumentParser(description='Convert between different pinyin formats')
+    subparsers = parser.add_subparsers(help='Actions')
+    
+    # Create a subparser for each action
+    for action_name in ACTIONS:
+        subparser = subparsers.add_parser(action_name, help=f'Convert to {action_name} format')
+        subparser.add_argument('inputs', nargs='*', help='Input strings to convert')
+        subparser.set_defaults(func=partial(convert, action_name))
+    
     return parser
-
 
 def main(argv):
     argv = argv[:]
