@@ -422,8 +422,8 @@ def tone2_to_normal(tone2, v_to_u=False):
       'lüe'
     """
     s = _re_number.sub('', tone2)
-    s = _v_to_u(s, v_to_u)
-    return _fix_v_u(tone2, s, v_to_u=v_to_u)
+    s = _v_to_u(s, not v_to_u)
+    return _fix_v_u(tone2, tone2, v_to_u=v_to_u)
 
 
 def tone2_to_tone(tone2):
@@ -549,18 +549,32 @@ def tone3_to_tone2(tone3, v_to_u=False):
 
 
 def _improve_tone3(tone3, neutral_tone_with_five=False):
-    number = _get_number_from_pinyin(tone3)
-    if number is None and neutral_tone_with_five and tone3 != '':
-        tone3 = '{}5'.format(tone3)
+    """Ensure the tone3 pinyin has proper tone mark.
+    
+    For pinyin without tone number:
+    - Add '5' if neutral_tone_with_five is True
+    - Leave as is if neutral_tone_with_five is False
+    
+    :param tone3: The tone3 style pinyin
+    :param neutral_tone_with_five: Whether to use '5' to mark neutral tones
+    :return: The improved tone3 style pinyin
+    """
+    # Check if the pinyin already has a tone number
+    if _re_number.search(tone3):
+        return tone3
+    
+    # If no tone number and neutral_tone_with_five is True, add '5'
+    if neutral_tone_with_five:
+        return tone3 + '5'
+    
     return tone3
-
 
 def _get_number_from_pinyin(pinyin):
     numbers = _re_number.findall(pinyin)
     if numbers:
-        number = numbers[0]
+        number = numbers[-1]
     else:
-        number = None
+        number = ""
     return number
 
 
