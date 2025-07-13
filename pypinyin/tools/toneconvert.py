@@ -50,11 +50,10 @@ def re_sub(action, match_obj):
 
 
 def prepare(input):
+    return input
     for k, v in PHONETIC_SYMBOL_DICT_KEY_LENGTH_NOT_ONE.items():
         if k in input:
             input = input.replace(k, v)
-    return input
-
 
 def convert(action, args):
     inputs = args.inputs
