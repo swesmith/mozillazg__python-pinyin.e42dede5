@@ -176,12 +176,12 @@ class DefaultConverter(Converter):
             chars, style, errors=errors, heteronym=heteronym, strict=strict)
 
         if pre_data is not None:
-            py = pre_data
-        else:
             pre_data = chars
             py = self._convert_nopinyin_chars(
                 pre_data, style, errors=errors,
                 heteronym=heteronym, strict=strict)
+        else:
+            py = pre_data
 
         post_data = self.post_handle_nopinyin(
             chars, style, errors=errors, heteronym=heteronym, strict=strict,
@@ -203,7 +203,6 @@ class DefaultConverter(Converter):
             return [[i] for i in py]
         else:
             return [[py]]
-
     def post_handle_nopinyin(self, chars, style, heteronym,
                              errors, strict,
                              pinyin, **kwargs):
