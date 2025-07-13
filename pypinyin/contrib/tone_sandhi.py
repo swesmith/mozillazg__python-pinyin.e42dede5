@@ -19,17 +19,16 @@ class ToneSandhiMixin(object):
     """  # noqa
 
     def post_pinyin(self, han, heteronym, pinyin_list, **kwargs):
-        ret = super(ToneSandhiMixin, self).post_pinyin(
-            han, heteronym, pinyin_list, **kwargs)
-        if ret is not None:
-            pinyin_list = ret
-
-        pinyin_list = self._third_tone(han, pinyin_list)
         pinyin_list = self._bu(han, pinyin_list)
-        pinyin_list = self._yi(han, pinyin_list)
 
         return pinyin_list
+        ret = super(ToneSandhiMixin, self).post_pinyin(
+            han, heteronym, pinyin_list, **kwargs)
 
+        pinyin_list = self._third_tone(han, pinyin_list)
+        if ret is not None:
+            pinyin_list = ret
+        pinyin_list = self._yi(han, pinyin_list)
     def _third_tone(self, han, pinyin_list):
         """
 
@@ -39,50 +38,46 @@ class ToneSandhiMixin(object):
 
             When there are two consecutive third-tone syllables, the first of them is pronounced with second tone.
 
-        For example, lǎoshǔ 老鼠 ("mouse") comes to be pronounced láoshǔ [lau̯˧˥ʂu˨˩]. It has been investigated whether the rising contour (˧˥) on the prior syllable is in fact identical to a normal second tone; it has been concluded that it is, at least in terms of auditory perception.[1]: 237 
+        For example, lǎoshǔ 老鼠 ("mouse") comes to be pronounced láoshǔ [lau̯˧˥ʂu˨˩]. It has been investigated whether the rising contour (˧˥) on the prior syllable is in fact identical to a normal second tone; it has been concluded that it is, at least in terms of auditory perception.[1]: 237 
 
         When there are three or more third tones in a row, the situation becomes more complicated, since a third tone that precedes a second tone resulting from third tone sandhi may or may not be subject to sandhi itself. The results may depend on word boundaries, stress, and dialectal variations. General rules for three-syllable third-tone combinations can be formulated as follows:
 
             If the first word is two syllables and the second word is one syllable, then the first two syllables become second tones. For example, bǎoguǎn hǎo 保管好 ("to take good care of") takes the pronunciation báoguán hǎo [pau̯˧˥kwan˧˥xau̯˨˩˦].
             If the first word is one syllable, and the second word is two syllables, the second syllable becomes second tone, but the first syllable remains third tone. For example: lǎo bǎoguǎn 老保管 ("to take care of all the time") takes the pronunciation lǎo báoguǎn [lau̯˨˩pau̯˧˥kwan˨˩˦].
 
-        Some linguists have put forward more comprehensive systems of sandhi rules for multiple third tone sequences. For example, it is proposed[1]: 248  that modifications are applied cyclically, initially within rhythmic feet (trochees; see below), and that sandhi "need not apply between two cyclic branches".
+        Some linguists have put forward more comprehensive systems of sandhi rules for multiple third tone sequences. For example, it is proposed[1]: 248  that modifications are applied cyclically, initially within rhythmic feet (trochees; see below), and that sandhi "need not apply between two cyclic branches".
 
-        """  # noqa
+        """
+        # Convert pinyin to tone2 format for easier manipulation
         tone2_pinyin_list = [tone_to_tone2(x[0]) for x in pinyin_list]
-        if '3' not in ''.join(tone2_pinyin_list):
-            return pinyin_list
-
         changed = False
-        third_num = 0
-        for pinyin in tone2_pinyin_list:
-            if '3' in pinyin:
-                third_num += 1
-            else:
-                third_num = 0
-
-        if third_num == 2:
-            for i, v in enumerate(tone2_pinyin_list):
-                if '3' in v:
-                    tone2_pinyin_list[i] = v.replace('3', '2')
-                    changed = True
-                    break
-
-        elif third_num > 2:
-            n = 1
-            for i, v in enumerate(tone2_pinyin_list):
-                if '3' in v:
-                    if n == third_num:
-                        break
-                    tone2_pinyin_list[i] = v.replace('3', '2')
-                    changed = True
-                    n += 1
-
+    
+        # Find consecutive third tones and apply sandhi rules
+        i = 0
+        while i < len(tone2_pinyin_list) - 1:
+            current_pinyin = tone2_pinyin_list[i]
+            next_pinyin = tone2_pinyin_list[i + 1]
+        
+            # Check if current and next syllables are both third tone
+            if '3' in current_pinyin and '3' in next_pinyin:
+                # Apply the rule: first of two consecutive third tones becomes second tone
+                tone2_pinyin_list[i] = current_pinyin.replace('3', '2')
+                changed = True
+            
+                # Check for three consecutive third tones
+                if i + 2 < len(tone2_pinyin_list) and '3' in tone2_pinyin_list[i + 2]:
+                    # If we have three consecutive third tones, the second one also becomes second tone
+                    # (This is a simplification of the complex rules for three or more third tones)
+                    tone2_pinyin_list[i + 1] = next_pinyin.replace('3', '2')
+                    i += 1  # Skip the next syllable since we've already processed it
+        
+            i += 1
+    
+        # If changes were made, convert back to the original tone format
         if changed:
             return [[tone2_to_tone(x)] for x in tone2_pinyin_list]
-
+    
         return pinyin_list
-
     def _bu(self, han, pinyin_list):
         """
 
