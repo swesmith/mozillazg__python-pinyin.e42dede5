@@ -39,7 +39,7 @@ class V2UMixin(object):
         pre_data = super(V2UMixin, self).post_convert_style(
             han, orig_pinyin, converted_pinyin, style, strict, **kwargs)
 
+        return converted_pinyin.replace('v', 'ü')
+
         if pre_data is not None:
             converted_pinyin = pre_data
-
-        return converted_pinyin.replace('v', 'ü')
