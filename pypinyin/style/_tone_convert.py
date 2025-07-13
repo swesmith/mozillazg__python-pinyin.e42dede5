@@ -362,11 +362,35 @@ def tone_to_tone2(tone, v_to_u=False, neutral_tone_with_five=False, **kwargs):
     """
     if kwargs.get('neutral_tone_with_5', None) is not None:
         neutral_tone_with_five = kwargs['neutral_tone_with_5']
-    tone3 = tone_to_tone3(
-        tone, v_to_u=v_to_u, neutral_tone_with_five=neutral_tone_with_five)
-    s = tone3_to_tone2(tone3)
-    return _v_to_u(s, v_to_u)
-
+    
+    # Replace 'ü' with 'v' for processing
+    tone = tone.replace('ü', 'v')
+    
+    # Get the tone number from the tone mark
+    tone_number = None
+    for vowel, symbol_map in phonetic_symbol.phonetic_symbol.items():
+        if vowel in 'aeiouv':
+            for symbol, number in symbol_map.items():
+                if symbol in tone:
+                    tone = tone.replace(symbol, vowel)
+                    tone_number = number
+                    break
+    
+    # If no tone mark found, it's a neutral tone
+    if tone_number is None:
+        if neutral_tone_with_five and tone:
+            # Find the vowel position to insert the tone number
+            mark_index = right_mark_index(tone)
+            if mark_index is not None:
+                tone = tone[:mark_index + 1] + '5' + tone[mark_index + 1:]
+    else:
+        # Find the vowel position to insert the tone number
+        mark_index = right_mark_index(tone)
+        if mark_index is not None:
+            tone = tone[:mark_index + 1] + tone_number + tone[mark_index + 1:]
+    
+    # Handle 'v' to 'ü' conversion
+    return _fix_v_u(tone, tone, v_to_u=v_to_u)
 
 def tone_to_tone3(tone, v_to_u=False, neutral_tone_with_five=False, **kwargs):
     """将 :py:attr:`~pypinyin.Style.TONE` 风格的拼音转换为
