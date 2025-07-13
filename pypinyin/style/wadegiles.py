@@ -548,12 +548,20 @@ def _fixed_result(pinyin):
 
 
 def _convert_whole(chars, table):
-    for pair in table:
-        f, r = pair
-        if f == chars:
-            return r
-
-    return chars
-
+    """
+    Convert characters based on the provided conversion table.
+    
+    Args:
+        chars: The string to convert
+        table: A list of [from, to] pairs for conversion
+        
+    Returns:
+        The converted string
+    """
+    result = chars
+    for from_str, to_str in table:
+        if from_str in result:
+            result = result.replace(from_str, to_str)
+    return result
 
 register(Style.WADEGILES, func=to_wade_glides)
