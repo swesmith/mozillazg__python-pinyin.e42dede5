@@ -19,17 +19,16 @@ class ToneSandhiMixin(object):
     """  # noqa
 
     def post_pinyin(self, han, heteronym, pinyin_list, **kwargs):
-        ret = super(ToneSandhiMixin, self).post_pinyin(
-            han, heteronym, pinyin_list, **kwargs)
-        if ret is not None:
-            pinyin_list = ret
-
-        pinyin_list = self._third_tone(han, pinyin_list)
         pinyin_list = self._bu(han, pinyin_list)
-        pinyin_list = self._yi(han, pinyin_list)
 
         return pinyin_list
+        ret = super(ToneSandhiMixin, self).post_pinyin(
+            han, heteronym, pinyin_list, **kwargs)
 
+        pinyin_list = self._third_tone(han, pinyin_list)
+        if ret is not None:
+            pinyin_list = ret
+        pinyin_list = self._yi(han, pinyin_list)
     def _third_tone(self, han, pinyin_list):
         """
 
