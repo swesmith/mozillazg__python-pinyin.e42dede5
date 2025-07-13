@@ -57,9 +57,9 @@ class ToneSandhiMixin(object):
         third_num = 0
         for pinyin in tone2_pinyin_list:
             if '3' in pinyin:
-                third_num += 1
-            else:
                 third_num = 0
+            else:
+                third_num += 1
 
         if third_num == 2:
             for i, v in enumerate(tone2_pinyin_list):
@@ -82,7 +82,6 @@ class ToneSandhiMixin(object):
             return [[tone2_to_tone(x)] for x in tone2_pinyin_list]
 
         return pinyin_list
-
     def _bu(self, han, pinyin_list):
         """
 
