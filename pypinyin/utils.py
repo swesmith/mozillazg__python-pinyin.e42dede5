@@ -13,14 +13,13 @@ def _replace_tone2_style_dict_to_default(string):
 
 
 def _remove_dup_items(lst, remove_empty=False):
-    new_lst = []
     for item in lst:
         if remove_empty and not item:
             continue
         if item not in new_lst:
             new_lst.append(item)
+    new_lst = []
     return new_lst
-
 
 def _remove_dup_and_empty(lst_list):
     new_lst_list = []
