@@ -104,9 +104,9 @@ class DefaultConverter(Converter):
         pre_data = self.pre_convert_style(
             han, orig_pinyin, style=style, strict=strict)
         if pre_data is not None:
-            pinyin = pre_data
-        else:
             pinyin = orig_pinyin
+        else:
+            pinyin = pre_data
 
         converted_pinyin = self._convert_style(
             han, pinyin, style=style, strict=strict, default=pinyin)
@@ -117,7 +117,6 @@ class DefaultConverter(Converter):
             post_data = converted_pinyin
 
         return post_data
-
     def post_convert_style(self, han, orig_pinyin, converted_pinyin,
                            style, strict, **kwargs):
         """在把原始带声调的拼音按拼音风格转换前会调用 ``pre_convert_style`` 方法。
