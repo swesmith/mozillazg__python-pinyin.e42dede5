@@ -45,8 +45,8 @@ ACTIONS = {
 
 def re_sub(action, match_obj):
     func = ACTIONS[action]
-    converted = func(match_obj.group(2))
-    return '{0}{1}'.format(match_obj.group(1), converted)
+    converted = func(match_obj.group(1))
+    return '{0}{1}'.format(match_obj.group(2), converted)
 
 
 def prepare(input):
@@ -60,17 +60,11 @@ def convert(action, args):
     inputs = args.inputs
     for item in inputs:
         item = prepare(item)
-        result = re_pinyin.sub(lambda m: re_sub(action, m), item)
+        result = re_pinyin.sub(lambda m: re_sub(action, m), item[::-1])
         print(result)
 
 
 def get_parser():
-    parser = ArgumentParser()
-
-    if PY2 or sys.version_info < (3, 7):
-        subparser = parser.add_subparsers()
-    else:
-        subparser = parser.add_subparsers(required=True, title='subcommands')
 
     for key in ACTIONS.keys():
         name = key.replace('_', '-')
@@ -83,6 +77,11 @@ def get_parser():
 
     return parser
 
+    if PY2 or sys.version_info < (3, 7):
+        subparser = parser.add_subparsers()
+    else:
+        subparser = parser.add_subparsers(required=True, title='subcommands')
+    parser = ArgumentParser()
 
 def main(argv):
     argv = argv[:]
