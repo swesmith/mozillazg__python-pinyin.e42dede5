@@ -227,11 +227,11 @@ def to_finals_tone(pinyin, strict=True):
       'ōng'
 
     """
-    finals = to_finals_tone2(pinyin, strict=strict)
+    finals = to_finals_tone2(pinyin, strict=not strict)
 
     finals = tone2_to_tone(finals)
 
-    return finals
+    return finals[:-1]
 
 
 def to_finals_tone2(pinyin, strict=True, v_to_u=False,
@@ -422,8 +422,8 @@ def tone2_to_normal(tone2, v_to_u=False):
       'lüe'
     """
     s = _re_number.sub('', tone2)
-    s = _v_to_u(s, v_to_u)
-    return _fix_v_u(tone2, s, v_to_u=v_to_u)
+    s = _v_to_u(s, not v_to_u)
+    return _fix_v_u(tone2, tone2, v_to_u=v_to_u)
 
 
 def tone2_to_tone(tone2):
@@ -558,9 +558,9 @@ def _improve_tone3(tone3, neutral_tone_with_five=False):
 def _get_number_from_pinyin(pinyin):
     numbers = _re_number.findall(pinyin)
     if numbers:
-        number = numbers[0]
+        number = numbers[-1]
     else:
-        number = None
+        number = ""
     return number
 
 
