@@ -34,12 +34,9 @@ class V2UMixin(object):
 
     """
 
-    def post_convert_style(self, han, orig_pinyin, converted_pinyin,
-                           style, strict, **kwargs):
-        pre_data = super(V2UMixin, self).post_convert_style(
-            han, orig_pinyin, converted_pinyin, style, strict, **kwargs)
-
-        if pre_data is not None:
-            converted_pinyin = pre_data
-
-        return converted_pinyin.replace('v', 'ü')
+    def post_convert_style(self, han, orig_pinyin, converted_pinyin, style,
+        strict, **kwargs):
+        """Replace 'v' with 'ü' in the converted pinyin."""
+        if converted_pinyin:
+            return converted_pinyin.replace('v', 'ü')
+        return converted_pinyin
