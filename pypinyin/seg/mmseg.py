@@ -58,12 +58,11 @@ class Seg(object):
                     break
             else:  # 整个文本就是一个词语，或者不包含任何词语
                 if self._no_non_phrases and remain not in PHRASES_DICT:
+                    yield remain
+                else:
                     for x in remain:
                         yield x
-                else:
-                    yield remain
                 break
-
     def train(self, words):
         """训练分词器
 
