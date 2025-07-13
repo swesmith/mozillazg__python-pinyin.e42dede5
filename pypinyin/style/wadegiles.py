@@ -525,23 +525,46 @@ _except_table.sort(key=lambda x: len(x[0]), reverse=True)
 
 
 def to_wade_glides(pinyin, **kwargs):
-    pinyin = replace_symbol_to_no_symbol(pinyin).replace('v', 'ü')
-
-    whole_converted = _convert_whole(pinyin, _except_table)
-    if whole_converted != pinyin:
-        return _fixed_result(whole_converted)
-    whole_converted = _convert_whole(pinyin, _convert_table)
-    if whole_converted != pinyin:
-        return _fixed_result(whole_converted)
-
-    initials = get_initials(pinyin, strict=False)
-    tones = pinyin[len(initials):]
-
-    initials = _convert_whole(initials, _initial_table)
-    tones = _convert_whole(tones, _tone_table)
-
-    return _fixed_result('{}{}'.format(initials, tones))
-
+    """Convert Pinyin to Wade-Giles romanization."""
+    # Remove tone marks and symbols
+    pinyin = replace_symbol_to_no_symbol(pinyin)
+    
+    # Check if the pinyin is in the exception table
+    for pair in _except_table:
+        if pinyin == pair[0]:
+            return pair[1]
+    
+    # Try to convert the whole pinyin
+    for pair in _convert_table:
+        if pinyin == pair[0]:
+            return pair[1]
+    
+    # If not found in the conversion table, try to break it down
+    # Get the initial consonant
+    initial = get_initials(pinyin, strict=False)
+    
+    # If there's an initial, convert it and the final separately
+    if initial:
+        final = pinyin[len(initial):]
+        
+        # Convert initial
+        converted_initial = initial
+        for pair in _initial_table:
+            if initial == pair[0]:
+                converted_initial = pair[1]
+                break
+        
+        # Convert final
+        converted_final = final
+        for pair in _tone_table:
+            if final == pair[0]:
+                converted_final = pair[1]
+                break
+        
+        return converted_initial + converted_final
+    
+    # If no initial, just return the pinyin as is
+    return pinyin
 
 def _fixed_result(pinyin):
     return pinyin.replace('ü', 'v')
