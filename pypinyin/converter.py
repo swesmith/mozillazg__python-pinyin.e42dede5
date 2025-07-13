@@ -292,16 +292,19 @@ class DefaultConverter(Converter):
         :return: 返回拼音列表，多音字会有多个拼音项
         :rtype: list
         """
-        num = ord(han)
-        # 处理没有拼音的字符
-        if num not in PINYIN_DICT:
-            return self.handle_nopinyin(
-                han, style=style, errors=errors,
-                heteronym=heteronym, strict=strict)
-
-        pys = PINYIN_DICT[num].split(',')  # 字的拼音列表
-        return [pys]
-
+        if han in PINYIN_DICT:
+            pinyins = PINYIN_DICT[han]
+            if not heteronym:
+                # 如果不需要多音字，只保留第一个音
+                pinyins = pinyins[:1]
+            return [[pinyin] for pinyin in pinyins]
+        else:
+            # 没有找到拼音的汉字，按照 errors 参数处理
+            py = self.handle_nopinyin(han, style=style, errors=errors,
+                                      heteronym=heteronym, strict=strict)
+            if py:
+                return py
+            return []
     def _convert_style(self, han, pinyin, style, strict, default,
                        **kwargs):
         if not kwargs:
