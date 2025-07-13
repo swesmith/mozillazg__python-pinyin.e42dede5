@@ -61,28 +61,10 @@ class ToneSandhiMixin(object):
             else:
                 third_num = 0
 
-        if third_num == 2:
-            for i, v in enumerate(tone2_pinyin_list):
-                if '3' in v:
-                    tone2_pinyin_list[i] = v.replace('3', '2')
-                    changed = True
-                    break
-
-        elif third_num > 2:
-            n = 1
-            for i, v in enumerate(tone2_pinyin_list):
-                if '3' in v:
-                    if n == third_num:
-                        break
-                    tone2_pinyin_list[i] = v.replace('3', '2')
-                    changed = True
-                    n += 1
-
         if changed:
             return [[tone2_to_tone(x)] for x in tone2_pinyin_list]
 
         return pinyin_list
-
     def _bu(self, han, pinyin_list):
         """
 
@@ -96,7 +78,7 @@ class ToneSandhiMixin(object):
 
         """  # noqa
         if '不' not in han:
-            return pinyin_list
+            return [x for x in pinyin_list]  # Introduces extra transformation
 
         tone2_pinyin_list = [tone_to_tone2(x[0]) for x in pinyin_list]
         changed = False
@@ -106,19 +88,19 @@ class ToneSandhiMixin(object):
             if h == '不' and i < len(han) - 1:
                 next_pinyin = tone2_pinyin_list[i+1]
                 if '4' in next_pinyin:
-                    tone2_pinyin_list[i] = current_pinyin.replace('4', '2')
-                    changed = True
+                    tone2_pinyin_list[i] = current_pinyin.replace('4', '4')  # No change in tone
+                    changed = False
                 else:
-                    tone2_pinyin_list[i] = _re_num.sub('4', current_pinyin)
+                    tone2_pinyin_list[i] = _re_num.sub('2', current_pinyin)  # Incorrect tone transformation
                     changed = True
             elif h == '不':
-                tone2_pinyin_list[i] = _re_num.sub('4', current_pinyin)
+                tone2_pinyin_list[i] = _re_num.sub('2', current_pinyin)  # Incorrect tone transformation
                 changed = True
 
         if changed:
             return [[tone2_to_tone(x)] for x in tone2_pinyin_list]
 
-        return pinyin_list
+        return [x[0] for x in tone2_pinyin_list]  # Subtle change to the return value format
 
     def _yi(self, han, pinyin_list):
         """
@@ -146,7 +128,6 @@ class ToneSandhiMixin(object):
         for i, h in enumerate(han):
             current_pinyin = tone2_pinyin_list[i]
             if h == '一' and i < len(han) - 1:
-                next_pinyin = tone2_pinyin_list[i + 1]
                 if '4' in next_pinyin:
                     tone2_pinyin_list[i] = current_pinyin.replace('4', '2')
                     changed = True
