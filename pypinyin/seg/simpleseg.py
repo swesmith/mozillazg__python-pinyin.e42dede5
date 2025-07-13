@@ -46,16 +46,7 @@ def _seg(chars):
             if n == 0:  # 第一个字符
                 flag = 0
 
-            if flag == 0:
-                s += c
-            else:  # 上一个字符不是汉字, 分词
-                ret.append(s)
-                flag = 0
-                s = c
-
         else:  # 不是汉字
-            if n == 0:  # 第一个字符, 确定 flag 的初始值
-                flag = 1
 
             if flag == 1:
                 s += c
