@@ -105,12 +105,25 @@ def to_tone2(pinyin, v_to_u=False, neutral_tone_with_five=False, **kwargs):
     """
     if kwargs.get('neutral_tone_with_5', None) is not None:
         neutral_tone_with_five = kwargs['neutral_tone_with_5']
-    pinyin = pinyin.replace('5', '')
-    s = tone_to_tone3(
-        pinyin, v_to_u=True, neutral_tone_with_five=neutral_tone_with_five)
-    s = tone3_to_tone2(s)
+    
+    # Check if the input is already in TONE2 format
+    if RE_TONE2.match(pinyin):
+        return _fix_v_u(pinyin, pinyin, v_to_u)
+    
+    # Check if the input is in TONE3 format
+    if RE_TONE3.match(pinyin):
+        s = tone3_to_tone2(pinyin, v_to_u=True)
+        return _fix_v_u(pinyin, s, v_to_u)
+    
+    # If not TONE2 or TONE3, assume it's TONE or normal
+    # First convert to TONE3 format
+    s = tone_to_tone3(pinyin, v_to_u=True, 
+                     neutral_tone_with_five=neutral_tone_with_five)
+    
+    # Then convert from TONE3 to TONE2
+    s = tone3_to_tone2(s, v_to_u=True)
+    
     return _fix_v_u(pinyin, s, v_to_u)
-
 
 def to_tone3(pinyin, v_to_u=False, neutral_tone_with_five=False, **kwargs):
     """将 :py:attr:`~pypinyin.Style.TONE` 或
