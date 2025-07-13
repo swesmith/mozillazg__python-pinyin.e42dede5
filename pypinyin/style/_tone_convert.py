@@ -268,7 +268,7 @@ def to_finals_tone2(pinyin, strict=True, v_to_u=False,
 
 
 def to_finals_tone3(pinyin, strict=True, v_to_u=False,
-                    neutral_tone_with_five=False):
+    neutral_tone_with_five=False):
     """将 :py:attr:`~pypinyin.Style.TONE`、
     :py:attr:`~pypinyin.Style.TONE2` 或
     :py:attr:`~pypinyin.Style.TONE3` 风格的拼音转换为
@@ -291,23 +291,26 @@ def to_finals_tone3(pinyin, strict=True, v_to_u=False,
       'ong1'
 
     """
-    pinyin = pinyin.replace('5', '')
-    finals = to_finals(pinyin, strict=strict, v_to_u=v_to_u)
-    if not finals:
-        return finals
-
-    numbers = _re_number.findall(replace_symbol_to_number(pinyin))
-    if not numbers:
-        if neutral_tone_with_five:
-            numbers = ['5']
-        else:
-            return finals
-
-    number = numbers[0]
-    finals = finals + number
-
+    # First convert to tone3 format to normalize the input
+    tone3_pinyin = to_tone3(pinyin, v_to_u=True, 
+                           neutral_tone_with_five=neutral_tone_with_five)
+    
+    # Get the finals from the normalized pinyin
+    finals = get_finals(replace_symbol_to_number(tone3_pinyin), strict=strict)
+    
+    # Get the tone number from the original tone3 pinyin
+    tone_number = _get_number_from_pinyin(tone3_pinyin)
+    
+    # Add the tone number to the finals if it exists
+    if tone_number:
+        finals = finals + tone_number
+    elif neutral_tone_with_five and finals:
+        finals = finals + '5'
+    
+    # Handle v/ü conversion
+    finals = _fix_v_u(pinyin, finals, v_to_u)
+    
     return finals
-
 
 def tone_to_normal(tone, v_to_u=False):
     """将 :py:attr:`~pypinyin.Style.TONE` 风格的拼音转换为
