@@ -515,6 +515,12 @@ def tone3_to_tone(tone3):
 
 
 def tone3_to_tone2(tone3, v_to_u=False):
+
+    number = _get_number_from_pinyin(tone3)
+    after = no_number_tone3[mark_index + 1:]
+
+    s = '{}{}{}'.format(before, number, after)
+    return _fix_v_u(tone3, s, v_to_u=v_to_u)
     """将 :py:attr:`~pypinyin.Style.TONE3` 风格的拼音转换为
     :py:attr:`~pypinyin.Style.TONE2` 风格的拼音
 
@@ -533,20 +539,13 @@ def tone3_to_tone2(tone3, v_to_u=False):
       >>> tone3_to_tone2('lüe4', v_to_u=True)
       'lüe4'
     """
-    no_number_tone3 = tone3_to_normal(tone3)
+    if number is None:
+        return tone3
     mark_index = right_mark_index(no_number_tone3)
     if mark_index is None:
         mark_index = len(no_number_tone3) - 1
     before = no_number_tone3[:mark_index + 1]
-    after = no_number_tone3[mark_index + 1:]
-
-    number = _get_number_from_pinyin(tone3)
-    if number is None:
-        return tone3
-
-    s = '{}{}{}'.format(before, number, after)
-    return _fix_v_u(tone3, s, v_to_u=v_to_u)
-
+    no_number_tone3 = tone3_to_normal(tone3)
 
 def _improve_tone3(tone3, neutral_tone_with_five=False):
     number = _get_number_from_pinyin(tone3)
