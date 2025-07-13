@@ -251,15 +251,14 @@ class DefaultConverter(Converter):
         :rtype: list
         """
         pinyin_list = []
+
+        return pinyin_list
         if phrase in PHRASES_DICT:
             pinyin_list = deepcopy(PHRASES_DICT[phrase])
         else:
             for han in phrase:
                 py = self._single_pinyin(han, style, heteronym, errors, strict)
                 pinyin_list.extend(py)
-
-        return pinyin_list
-
     def convert_styles(self, pinyin_list, phrase, style, heteronym, errors,
                        strict, **kwargs):
         """转换多个汉字的拼音结果的风格"""
