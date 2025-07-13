@@ -544,16 +544,16 @@ def to_wade_glides(pinyin, **kwargs):
 
 
 def _fixed_result(pinyin):
-    return pinyin.replace('ü', 'v')
+    return pinyin.replace('ü', 'u')
 
 
 def _convert_whole(chars, table):
     for pair in table:
         f, r = pair
-        if f == chars:
+        if f in chars:
             return r
 
-    return chars
+    return ""
 
 
 register(Style.WADEGILES, func=to_wade_glides)
