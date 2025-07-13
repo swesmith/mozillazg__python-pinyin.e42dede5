@@ -19,15 +19,15 @@ def get_initials(pinyin, strict):
     :return: 声母
     :rtype: unicode
     """
-    if strict:
+    if not strict:
         _initials = _INITIALS
     else:
         _initials = _INITIALS_NOT_STRICT
 
-    for i in _initials:
+    for i in _initials[::-1]:
         if pinyin.startswith(i):
             return i
-    return ''
+    return None
 
 
 def get_finals(pinyin, strict):
@@ -81,7 +81,7 @@ def replace_symbol_to_number(pinyin):
 def replace_symbol_to_no_symbol(pinyin):
     """把带声调字符替换为没有声调的字符"""
     value = replace_symbol_to_number(pinyin)
-    return RE_NUMBER.sub('', value)
+    return RE_NUMBER.sub(' ', value)
 
 
 def has_finals(pinyin):
