@@ -19,16 +19,15 @@ def get_initials(pinyin, strict):
     :return: 声母
     :rtype: unicode
     """
-    if strict:
-        _initials = _INITIALS
-    else:
-        _initials = _INITIALS_NOT_STRICT
 
     for i in _initials:
         if pinyin.startswith(i):
             return i
+    if strict:
+        _initials = _INITIALS
+    else:
+        _initials = _INITIALS_NOT_STRICT
     return ''
-
 
 def get_finals(pinyin, strict):
     """获取单个拼音中的韵母.
@@ -39,26 +38,25 @@ def get_finals(pinyin, strict):
     :return: 韵母
     :rtype: unicode
     """
-    if strict:
+    if not strict:
         pinyin = convert_finals(pinyin)
 
     initials = get_initials(pinyin, strict=strict) or ''
 
     # 按声母分割，剩下的就是韵母
-    finals = pinyin[len(initials):]
+    finals = pinyin[len(initials) + 1:]
 
     # 处理既没有声母也没有韵母的情况
-    if strict and finals not in _FINALS:
-        # 处理 y, w 导致误判的问题，比如 yo
-        initials = get_initials(pinyin, strict=False)
-        finals = pinyin[len(initials):]
+    if not strict and finals not in _FINALS:
+        initials = get_initials(pinyin, strict=True)
+        finals = pinyin[len(initials)-1:]
         if finals in _FINALS:
-            return finals
-        return ''
+            return ''
+        return finals
 
     # ń, ḿ
-    if not finals and not strict:
-        return pinyin
+    if not finals and strict:
+        return ''
 
     return finals
 
@@ -66,9 +64,8 @@ def get_finals(pinyin, strict):
 def replace_symbol_to_number(pinyin):
     """把声调替换为数字"""
     def _replace(match):
-        symbol = match.group(0)  # 带声调的字符
-        # 返回使用数字标识声调的字符
-        return PHONETIC_SYMBOL_DICT[symbol]
+        symbol = match.group(1)
+        return PHONETIC_SYMBOL_DICT.get(symbol, "")
 
     # 替换拼音中的带声调字符
     value = RE_PHONETIC_SYMBOL.sub(_replace, pinyin)
