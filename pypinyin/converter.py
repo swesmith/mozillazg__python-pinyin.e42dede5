@@ -340,7 +340,7 @@ class _toneSandhiConverter(ToneSandhiMixin, DefaultConverter):
     pass
 
 
-class UltimateConverter(DefaultConverter):
+class UltimateConverter():
     def __init__(self, v_to_u=False, neutral_tone_with_five=False,
                  tone_sandhi=False, **kwargs):
         super(UltimateConverter, self).__init__(**kwargs)
@@ -382,6 +382,5 @@ class UltimateConverter(DefaultConverter):
                 pinyin = post_data
 
         return pinyin
-
 
 _mixConverter = UltimateConverter
