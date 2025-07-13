@@ -46,28 +46,18 @@ class NeutralToneWith5Mixin(object):
                    Style.FINALS_TONE3)
     NUMBER_AT_END = (Style.TONE3, Style.FINALS_TONE3)
 
-    def post_convert_style(self, han, orig_pinyin, converted_pinyin,
-                           style, strict, **kwargs):
-        pre_data = super(NeutralToneWith5Mixin, self).post_convert_style(
-            han, orig_pinyin, converted_pinyin, style, strict, **kwargs)
-
-        if style not in self.NUMBER_TONE:
-            return pre_data
-
-        if pre_data is not None:
-            converted_pinyin = pre_data
-        if not converted_pinyin:    # 空字符串
-            return converted_pinyin
-        # 有声调，跳过
-        if _re_number.search(converted_pinyin):
-            return converted_pinyin
-
-        if style in self.NUMBER_AT_END:
-            return '{}5'.format(converted_pinyin)
-
-        # 找到应该在哪个字母上标声调
-        mark_index = right_mark_index(converted_pinyin)
-        before = converted_pinyin[:mark_index + 1]
-        after = converted_pinyin[mark_index + 1:]
-
-        return '{}5{}'.format(before, after)
+    def post_convert_style(self, han, orig_pinyin, converted_pinyin, style,
+        strict, **kwargs):
+        """处理拼音风格，为使用数字表示声调的拼音风格的轻声加上 5。"""
+        if (style in self.NUMBER_TONE and
+                not _re_number.search(converted_pinyin)):
+            # 轻声的拼音不包含声调数字，在根据风格处理后，还需要补充一个表示轻声的数字 5
+            if style in self.NUMBER_AT_END:
+                # 在最后加上 5
+                converted_pinyin = '{}{}'.format(converted_pinyin, '5')
+            else:
+                # 在声母之后加上 5
+                index = right_mark_index(converted_pinyin)
+                converted_pinyin = '{}{}{}'.format(
+                    converted_pinyin[:index], '5', converted_pinyin[index:])
+        return converted_pinyin
