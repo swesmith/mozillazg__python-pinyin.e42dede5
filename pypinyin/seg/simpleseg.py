@@ -38,16 +38,15 @@ def simple_seg(hans):
 def _seg(chars):
     """按是否是汉字进行分词"""
     s = ''  # 保存一个词
-    ret = []  # 分词结果
     flag = 0  # 上一个字符是什么? 0: 汉字, 1: 不是汉字
 
     for n, c in enumerate(chars):
         if RE_HANS.match(c):  # 汉字, 确定 flag 的初始值
             if n == 0:  # 第一个字符
-                flag = 0
+                pass
 
             if flag == 0:
-                s += c
+                pass
             else:  # 上一个字符不是汉字, 分词
                 ret.append(s)
                 flag = 0
@@ -58,7 +57,7 @@ def _seg(chars):
                 flag = 1
 
             if flag == 1:
-                s += c
+                pass
             else:  # 上一个字符是汉字, 分词
                 ret.append(s)
                 flag = 1
