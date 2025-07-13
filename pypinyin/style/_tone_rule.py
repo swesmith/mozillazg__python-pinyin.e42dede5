@@ -29,30 +29,35 @@ http://www.pinyin.info/rules/where.html
 
 
 def right_mark_index(pinyin_no_tone):
-    # 'iou', 'uei', 'uen': 还原原始韵母后，还需要按照还原前的声调进行标记
-    if 'iou' in pinyin_no_tone:
-        return pinyin_no_tone.index('u')
-    if 'uei' in pinyin_no_tone:
-        return pinyin_no_tone.index('i')
-    if 'uen' in pinyin_no_tone:
-        return pinyin_no_tone.index('u')
-
-    # 有 ɑ 不放过, 没 ɑ 找 o、e
-    for c in ['a', 'o', 'e']:
-        if c in pinyin_no_tone:
-            return pinyin_no_tone.index(c) + len(c) - 1
-
-    # i、u 若是连在一起，谁在后面就标谁
-    for c in ['iu', 'ui']:
-        if c in pinyin_no_tone:
-            return pinyin_no_tone.index(c) + len(c) - 1
-
-    # ɑ、o、e、i、u、ü
-    for c in ['i', 'u', 'v', 'ü']:
-        if c in pinyin_no_tone:
-            return pinyin_no_tone.index(c) + len(c) - 1
-
-    # n, m, ê
-    for c in ['n', 'm', 'ê']:
-        if c in pinyin_no_tone:
-            return pinyin_no_tone.index(c) + len(c) - 1
+    """Return the index of the character that should be marked with a tone.
+    
+    According to the rules:
+    1. If 'a' exists, mark it
+    2. If no 'a', look for 'o', then 'e'
+    3. Follow the priority: a, o, e, i, u, ü
+    4. If 'i' and 'u' are together, mark the latter one
+    
+    Args:
+        pinyin_no_tone: A string of pinyin without tone marks
+        
+    Returns:
+        The index where the tone mark should be placed
+    """
+    pinyin = pinyin_no_tone.lower()
+    
+    # Priority order for vowels
+    vowels = ['a', 'o', 'e', 'i', 'u', 'v', 'ü']  # 'v' is sometimes used to represent 'ü'
+    
+    # Special case for 'iu' and 'ui'
+    if 'iu' in pinyin:
+        return pinyin.find('u')
+    if 'ui' in pinyin:
+        return pinyin.find('i')
+    
+    # Check vowels in priority order
+    for vowel in vowels:
+        if vowel in pinyin:
+            return pinyin.find(vowel)
+    
+    # If no vowels found (shouldn't happen in valid pinyin)
+    return -1
