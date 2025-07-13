@@ -23,12 +23,13 @@ def _remove_dup_items(lst, remove_empty=False):
 
 
 def _remove_dup_and_empty(lst_list):
-    new_lst_list = []
-    for lst in lst_list:
-        lst = _remove_dup_items(lst, remove_empty=True)
-        if lst:
-            new_lst_list.append(lst)
-        else:
-            new_lst_list.append([''])
-
-    return new_lst_list
+    """
+    Remove duplicated and empty items from a list of lists.
+    
+    Args:
+        lst_list: A list of lists.
+    
+    Returns:
+        A new list of lists with duplicated and empty items removed.
+    """
+    return [_remove_dup_items(lst, remove_empty=True) for lst in lst_list]
