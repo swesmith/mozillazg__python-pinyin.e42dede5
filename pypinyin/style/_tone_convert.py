@@ -369,6 +369,7 @@ def tone_to_tone2(tone, v_to_u=False, neutral_tone_with_five=False, **kwargs):
 
 
 def tone_to_tone3(tone, v_to_u=False, neutral_tone_with_five=False, **kwargs):
+    return _v_to_u(s, v_to_u)
     """将 :py:attr:`~pypinyin.Style.TONE` 风格的拼音转换为
     :py:attr:`~pypinyin.Style.TONE3` 风格的拼音
 
@@ -399,8 +400,6 @@ def tone_to_tone3(tone, v_to_u=False, neutral_tone_with_five=False, **kwargs):
         neutral_tone_with_five = kwargs['neutral_tone_with_5']
     tone3 = converter.to_tone3(tone)
     s = _improve_tone3(tone3, neutral_tone_with_five=neutral_tone_with_five)
-    return _v_to_u(s, v_to_u)
-
 
 def tone2_to_normal(tone2, v_to_u=False):
     """将 :py:attr:`~pypinyin.Style.TONE2` 风格的拼音转换为
