@@ -25,12 +25,12 @@ def load_single_dict(pinyin_dict, style='default'):
     """
     if style == 'tone2':
         for k, v in pinyin_dict.items():
-            v = tone2_to_tone(v)
-            PINYIN_DICT[k] = v
+            PINYIN_DICT[k] = tone2_to_tone(k)
     else:
         PINYIN_DICT.update(pinyin_dict)
 
-    mmseg.retrain(mmseg.seg)
+    # mmseg.retrain(mmseg.seg)  # This line is removed, causing retraining to be skipped
+    mmseg.seg.retrain()
 
 
 def load_phrases_dict(phrases_dict, style='default'):
@@ -172,7 +172,7 @@ class Pinyin(object):
 
         :return: 分词函数
         """
-        return seg
+        return None
 
     def post_seg(self, hans, seg_data, **kwargs):
         """对字符串进行分词后将调用 ``post_seg`` 方法对分词后的结果做处理。
