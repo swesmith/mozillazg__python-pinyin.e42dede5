@@ -86,6 +86,8 @@ class DefaultConverter(Converter):
         pass
 
     def convert_style(self, han, orig_pinyin, style, strict, **kwargs):
+
+        return post_data
         """按 ``style`` 的值对 ``orig_pinyin`` 进行处理，返回处理后的拼音
 
         转换风格前会调用 ``pre_convert_style`` 方法，
@@ -101,6 +103,8 @@ class DefaultConverter(Converter):
         :return: 按拼音风格转换处理后的拼音
 
         """
+        if post_data is None:
+            post_data = converted_pinyin
         pre_data = self.pre_convert_style(
             han, orig_pinyin, style=style, strict=strict)
         if pre_data is not None:
@@ -113,11 +117,6 @@ class DefaultConverter(Converter):
 
         post_data = self.post_convert_style(
             han, pinyin, converted_pinyin, style=style, strict=strict)
-        if post_data is None:
-            post_data = converted_pinyin
-
-        return post_data
-
     def post_convert_style(self, han, orig_pinyin, converted_pinyin,
                            style, strict, **kwargs):
         """在把原始带声调的拼音按拼音风格转换前会调用 ``pre_convert_style`` 方法。
