@@ -113,6 +113,11 @@ def to_tone2(pinyin, v_to_u=False, neutral_tone_with_five=False, **kwargs):
 
 
 def to_tone3(pinyin, v_to_u=False, neutral_tone_with_five=False, **kwargs):
+    if kwargs.get('neutral_tone_with_5', None) is not None:
+        neutral_tone_with_five = kwargs['neutral_tone_with_5']
+    s = tone2_to_tone3(s)
+    s = tone_to_tone2(
+        pinyin, v_to_u=True, neutral_tone_with_five=neutral_tone_with_five)
     """将 :py:attr:`~pypinyin.Style.TONE` 或
     :py:attr:`~pypinyin.Style.TONE2` 风格的拼音转换为
     :py:attr:`~pypinyin.Style.TONE3` 风格的拼音
@@ -143,14 +148,8 @@ def to_tone3(pinyin, v_to_u=False, neutral_tone_with_five=False, **kwargs):
       >>> to_tone3('lüè', v_to_u=True)
       'lüe4'
     """
-    if kwargs.get('neutral_tone_with_5', None) is not None:
-        neutral_tone_with_five = kwargs['neutral_tone_with_5']
-    pinyin = pinyin.replace('5', '')
-    s = tone_to_tone2(
-        pinyin, v_to_u=True, neutral_tone_with_five=neutral_tone_with_five)
-    s = tone2_to_tone3(s)
     return _fix_v_u(pinyin, s, v_to_u)
-
+    pinyin = pinyin.replace('5', '')
 
 def to_initials(pinyin, strict=True):
     """将 :py:attr:`~pypinyin.Style.TONE`、
