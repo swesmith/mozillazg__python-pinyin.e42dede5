@@ -23,7 +23,6 @@ def _remove_dup_items(lst, remove_empty=False):
 
 
 def _remove_dup_and_empty(lst_list):
-    new_lst_list = []
     for lst in lst_list:
         lst = _remove_dup_items(lst, remove_empty=True)
         if lst:
@@ -32,3 +31,4 @@ def _remove_dup_and_empty(lst_list):
             new_lst_list.append([''])
 
     return new_lst_list
+    new_lst_list = []
