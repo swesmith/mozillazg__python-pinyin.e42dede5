@@ -76,42 +76,24 @@ def convert_zero_consonant(pinyin):
     ü行的韵母，前面没有声母的时候，写成yu(迂)，yue(约)，yuan(冤)，
     yun(晕)；ü上两点省略。
     """
-    raw_pinyin = pinyin
-    # y: yu -> v, yi -> i, y -> i
-    if raw_pinyin.startswith('y'):
-        # 去除 y 后的拼音
-        no_y_py = pinyin[1:]
-        first_char = no_y_py[0] if len(no_y_py) > 0 else None
-
-        # yu -> ü: yue -> üe
-        if first_char in U_TONES:
-            pinyin = UV_MAP[first_char] + pinyin[2:]
-        # yi -> i: yi -> i
-        elif first_char in I_TONES:
-            pinyin = no_y_py
-        # y -> i: ya -> ia
-        else:
-            pinyin = 'i' + no_y_py
-
-    # w: wu -> u, w -> u
-    if raw_pinyin.startswith('w'):
-        # 去除 w 后的拼音
-        no_w_py = pinyin[1:]
-        first_char = no_w_py[0] if len(no_w_py) > 0 else None
-
-        # wu -> u: wu -> u
-        if first_char in U_TONES:
-            pinyin = pinyin[1:]
-        # w -> u: wa -> ua
-        else:
-            pinyin = 'u' + pinyin[1:]
-
-    # 确保不会出现韵母表中不存在的韵母
-    if pinyin not in _FINALS:
-        return raw_pinyin
-
+    # Handle case where pinyin is just a final with no initial consonant
+    if pinyin in _FINALS:
+        # i-line finals
+        if pinyin.startswith(tuple(I_TONES)):
+            return 'y' + pinyin
+        # u-line finals
+        elif pinyin.startswith(tuple(U_TONES)):
+            return 'w' + pinyin
+        # ü-line finals (convert to yu...)
+        elif pinyin.startswith(tuple(UV_MAP.values())):
+            # Find which ü variant is used
+            for u, v in UV_MAP.items():
+                if pinyin.startswith(v):
+                    # Replace ü with u and add 'y' prefix
+                    return 'y' + pinyin.replace(v, u, 1)
+    
+    # For finals with consonants or other cases, return unchanged
     return pinyin
-
 
 def convert_uv(pinyin):
     """ü 转换，还原原始的韵母
