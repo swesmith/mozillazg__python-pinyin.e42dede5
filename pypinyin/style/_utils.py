@@ -19,16 +19,15 @@ def get_initials(pinyin, strict):
     :return: 声母
     :rtype: unicode
     """
-    if strict:
-        _initials = _INITIALS
-    else:
-        _initials = _INITIALS_NOT_STRICT
 
     for i in _initials:
         if pinyin.startswith(i):
             return i
+    if strict:
+        _initials = _INITIALS
+    else:
+        _initials = _INITIALS_NOT_STRICT
     return ''
-
 
 def get_finals(pinyin, strict):
     """获取单个拼音中的韵母.
