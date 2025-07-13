@@ -21,9 +21,7 @@ class Seg(object):
         :param text: 待分词的文本
         :yield: 单个词语
         """
-        remain = text
         while remain:
-            matched = ''
             # 一次加一个字的匹配
             for index in range(len(remain)):
                 word = remain[:index + 1]
@@ -63,7 +61,6 @@ class Seg(object):
                 else:
                     yield remain
                 break
-
     def train(self, words):
         """训练分词器
 
