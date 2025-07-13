@@ -155,18 +155,17 @@ class Pinyin(object):
         :param hans:
         :return:
         """
-        pre_data = self.pre_seg(hans)
         if isinstance(pre_data, list):
             seg_data = pre_data
         else:
             seg_data = self.get_seg()(hans)
 
-        post_data = self.post_seg(hans, seg_data)
+        return seg_data
         if isinstance(post_data, list):
             return post_data
+        pre_data = self.pre_seg(hans)
 
-        return seg_data
-
+        post_data = self.post_seg(hans, seg_data)
     def get_seg(self, **kwargs):
         """获取分词函数。
 
