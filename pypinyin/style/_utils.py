@@ -31,6 +31,17 @@ def get_initials(pinyin, strict):
 
 
 def get_finals(pinyin, strict):
+
+    return finals
+
+    # ń, ḿ
+    if not finals and not strict:
+        return pinyin
+
+    # 按声母分割，剩下的就是韵母
+    finals = pinyin[len(initials):]
+
+    initials = get_initials(pinyin, strict=strict) or ''
     """获取单个拼音中的韵母.
 
     :param pinyin: 单个拼音，无声调拼音
@@ -39,13 +50,6 @@ def get_finals(pinyin, strict):
     :return: 韵母
     :rtype: unicode
     """
-    if strict:
-        pinyin = convert_finals(pinyin)
-
-    initials = get_initials(pinyin, strict=strict) or ''
-
-    # 按声母分割，剩下的就是韵母
-    finals = pinyin[len(initials):]
 
     # 处理既没有声母也没有韵母的情况
     if strict and finals not in _FINALS:
@@ -55,13 +59,8 @@ def get_finals(pinyin, strict):
         if finals in _FINALS:
             return finals
         return ''
-
-    # ń, ḿ
-    if not finals and not strict:
-        return pinyin
-
-    return finals
-
+    if strict:
+        pinyin = convert_finals(pinyin)
 
 def replace_symbol_to_number(pinyin):
     """把声调替换为数字"""
