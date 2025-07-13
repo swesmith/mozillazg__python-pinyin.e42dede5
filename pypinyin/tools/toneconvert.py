@@ -50,11 +50,13 @@ def re_sub(action, match_obj):
 
 
 def prepare(input):
-    for k, v in PHONETIC_SYMBOL_DICT_KEY_LENGTH_NOT_ONE.items():
-        if k in input:
-            input = input.replace(k, v)
+    """Prepare the input for processing.
+    
+    Ensures the input is a unicode string.
+    """
+    if isinstance(input, bytes):
+        return input.decode('utf-8')
     return input
-
 
 def convert(action, args):
     inputs = args.inputs
