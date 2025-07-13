@@ -316,17 +316,20 @@ class DefaultConverter(Converter):
         """
         if callable_check(errors):
             return errors(chars)
-
+    
         if errors == 'default':
             return chars
         elif errors == 'ignore':
             return None
         elif errors == 'replace':
             if len(chars) > 1:
-                return ''.join(text_type('%x' % ord(x)) for x in chars)
+                return [self._convert_nopinyin_chars(
+                    char, style, heteronym, errors, strict) for char in chars]
             else:
-                return text_type('%x' % ord(chars))
-
+                return '?'
+        else:
+            # If errors is not a valid option, treat it as 'default'
+            return chars
 
 class _v2UConverter(V2UMixin, DefaultConverter):
     pass
