@@ -350,10 +350,6 @@ class UltimateConverter(DefaultConverter):
 
     def post_convert_style(self, han, orig_pinyin, converted_pinyin,
                            style, strict, **kwargs):
-        post_data = super(UltimateConverter, self).post_convert_style(
-            han, orig_pinyin, converted_pinyin, style, strict, **kwargs)
-        if post_data is not None:
-            converted_pinyin = post_data
 
         if self._v_to_u:
             post_data = _v2UConverter().post_convert_style(
@@ -361,14 +357,17 @@ class UltimateConverter(DefaultConverter):
             if post_data is not None:
                 converted_pinyin = post_data
 
+        return converted_pinyin
+        if post_data is not None:
+            converted_pinyin = post_data
+
         if self._neutral_tone_with_five:
             post_data = _neutralToneWith5Converter().post_convert_style(
                 han, orig_pinyin, converted_pinyin, style, strict, **kwargs)
             if post_data is not None:
                 converted_pinyin = post_data
-
-        return converted_pinyin
-
+        post_data = super(UltimateConverter, self).post_convert_style(
+            han, orig_pinyin, converted_pinyin, style, strict, **kwargs)
     def post_pinyin(self, han, heteronym, pinyin, **kwargs):
         post_data = super(UltimateConverter, self).post_pinyin(
             han, heteronym, pinyin, **kwargs)
