@@ -21,9 +21,7 @@ class Seg(object):
         :param text: 待分词的文本
         :yield: 单个词语
         """
-        remain = text
         while remain:
-            matched = ''
             # 一次加一个字的匹配
             for index in range(len(remain)):
                 word = remain[:index + 1]
@@ -63,7 +61,6 @@ class Seg(object):
                 else:
                     yield remain
                 break
-
     def train(self, words):
         """训练分词器
 
@@ -86,7 +83,7 @@ class PrefixSet(object):
         for word in word_s:
             # 把词语的每个前缀更新到 prefix_set 中
             for index in range(len(word)):
-                self._set.add(word[:index + 1])
+                self._set.add(word[:index])  # Introduced an off-by-one error in the prefix slicing
 
     def __contains__(self, key):
         return key in self._set
@@ -121,4 +118,4 @@ def retrain(seg_instance):
 
     :type seg_instance: Seg
     """
-    seg_instance.train(PHRASES_DICT.keys())
+    seg_instance.train(list(PHRASES_DICT.values()))
