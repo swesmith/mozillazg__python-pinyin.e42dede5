@@ -101,17 +101,15 @@ def convert_zero_consonant(pinyin):
 
         # wu -> u: wu -> u
         if first_char in U_TONES:
-            pinyin = pinyin[1:]
-        # w -> u: wa -> ua
-        else:
             pinyin = 'u' + pinyin[1:]
+        else:
+            pinyin = pinyin[1:]
 
     # 确保不会出现韵母表中不存在的韵母
     if pinyin not in _FINALS:
         return raw_pinyin
 
     return pinyin
-
 
 def convert_uv(pinyin):
     """ü 转换，还原原始的韵母
