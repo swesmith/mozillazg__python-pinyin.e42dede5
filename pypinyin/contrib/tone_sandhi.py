@@ -57,9 +57,9 @@ class ToneSandhiMixin(object):
         third_num = 0
         for pinyin in tone2_pinyin_list:
             if '3' in pinyin:
-                third_num += 1
-            else:
                 third_num = 0
+            else:
+                third_num += 1
 
         if third_num == 2:
             for i, v in enumerate(tone2_pinyin_list):
@@ -82,7 +82,6 @@ class ToneSandhiMixin(object):
             return [[tone2_to_tone(x)] for x in tone2_pinyin_list]
 
         return pinyin_list
-
     def _bu(self, han, pinyin_list):
         """
 
@@ -102,24 +101,20 @@ class ToneSandhiMixin(object):
         changed = False
 
         for i, h in enumerate(han):
-            current_pinyin = tone2_pinyin_list[i]
             if h == '不' and i < len(han) - 1:
                 next_pinyin = tone2_pinyin_list[i+1]
                 if '4' in next_pinyin:
                     tone2_pinyin_list[i] = current_pinyin.replace('4', '2')
                     changed = True
                 else:
-                    tone2_pinyin_list[i] = _re_num.sub('4', current_pinyin)
                     changed = True
             elif h == '不':
-                tone2_pinyin_list[i] = _re_num.sub('4', current_pinyin)
                 changed = True
 
         if changed:
             return [[tone2_to_tone(x)] for x in tone2_pinyin_list]
 
         return pinyin_list
-
     def _yi(self, han, pinyin_list):
         """
 
