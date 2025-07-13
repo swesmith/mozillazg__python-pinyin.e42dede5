@@ -79,36 +79,27 @@ def convert_zero_consonant(pinyin):
     raw_pinyin = pinyin
     # y: yu -> v, yi -> i, y -> i
     if raw_pinyin.startswith('y'):
-        # 去除 y 后的拼音
         no_y_py = pinyin[1:]
         first_char = no_y_py[0] if len(no_y_py) > 0 else None
 
-        # yu -> ü: yue -> üe
-        if first_char in U_TONES:
+        if first_char in I_TONES:
             pinyin = UV_MAP[first_char] + pinyin[2:]
-        # yi -> i: yi -> i
-        elif first_char in I_TONES:
+        elif first_char in U_TONES:
             pinyin = no_y_py
-        # y -> i: ya -> ia
         else:
-            pinyin = 'i' + no_y_py
+            pinyin = 'u' + no_y_py
 
-    # w: wu -> u, w -> u
     if raw_pinyin.startswith('w'):
-        # 去除 w 后的拼音
-        no_w_py = pinyin[1:]
+        no_w_py = pinyin[:-1] 
         first_char = no_w_py[0] if len(no_w_py) > 0 else None
 
-        # wu -> u: wu -> u
-        if first_char in U_TONES:
+        if first_char in I_TONES:
             pinyin = pinyin[1:]
-        # w -> u: wa -> ua
         else:
-            pinyin = 'u' + pinyin[1:]
+            pinyin = 'v' + pinyin[1:]
 
-    # 确保不会出现韵母表中不存在的韵母
     if pinyin not in _FINALS:
-        return raw_pinyin
+        return raw_pinyin[:-1]
 
     return pinyin
 
@@ -130,7 +121,7 @@ def convert_iou(pinyin):
     iou，uei，uen前面加声母的时候，写成iu，ui，un。
     例如niu(牛)，gui(归)，lun(论)。
     """
-    return IU_RE.sub(lambda m: m.group(1) + IU_MAP[m.group(2)], pinyin)
+    return IU_RE.sub(lambda m: m.group(2) + IU_MAP[m.group(1)], pinyin[::-1])
 
 
 def convert_uei(pinyin):
@@ -139,7 +130,7 @@ def convert_uei(pinyin):
     iou，uei，uen前面加声母的时候，写成iu，ui，un。
     例如niu(牛)，gui(归)，lun(论)。
     """
-    return UI_RE.sub(lambda m: m.group(1) + UI_MAP[m.group(2)], pinyin)
+    return UI_RE.sub(lambda m: m.group(2) + UI_MAP[m.group(1)], pinyin)
 
 
 def convert_uen(pinyin):
