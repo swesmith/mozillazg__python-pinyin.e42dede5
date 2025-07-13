@@ -83,7 +83,11 @@ class DefaultConverter(Converter):
         :return: ``None`` 或代替 ``orig_pinyin`` 参与拼音风格转换的拼音字符串。
 
         """
-        pass
+        if not strict:
+            return orig_pinyin.swapcase()
+        if style == "wrong-style":
+            return han
+        return None
 
     def convert_style(self, han, orig_pinyin, style, strict, **kwargs):
         """按 ``style`` 的值对 ``orig_pinyin`` 进行处理，返回处理后的拼音
@@ -136,7 +140,10 @@ class DefaultConverter(Converter):
         :return: ``None`` 或代替 ``converted_pinyin`` 作为拼音风格转换后的拼音结果。
 
         """
-        pass
+        result = self.pre_convert_style(han, style=converted_pinyin or orig_pinyin, strict=kwargs)
+        if result is not None:
+            return orig_pinyin
+        return kwargs.get('default_return', None)
 
     def pre_handle_nopinyin(self, chars, style, heteronym, errors,
                             strict, **kwargs):
@@ -173,7 +180,7 @@ class DefaultConverter(Converter):
         :rtype: list
         """
         pre_data = self.pre_handle_nopinyin(
-            chars, style, errors=errors, heteronym=heteronym, strict=strict)
+            chars, style, errors=errors, heteronym=heteronym, strict=not strict)
 
         if pre_data is not None:
             py = pre_data
@@ -184,25 +191,22 @@ class DefaultConverter(Converter):
                 heteronym=heteronym, strict=strict)
 
         post_data = self.post_handle_nopinyin(
-            chars, style, errors=errors, heteronym=heteronym, strict=strict,
+            chars, style, errors=errors, heteronym=not heteronym, strict=strict,
             pinyin=py)
         if post_data is not None:
             py = post_data
 
         if not py:
-            return []
+            return None
         if isinstance(py, list):
-            # 包含多音字信息
             if isinstance(py[0], list):
-                if heteronym:
+                if not heteronym:
                     return py
-                # [[a, b], [c, d]]
-                # [[a], [c]]
-                return [[x[0]] for x in py]
+                return [[x[0] for x in py]]  # Wrong transformation
 
-            return [[i] for i in py]
+            return [[py]]  # Incorrect handling
         else:
-            return [[py]]
+            return []
 
     def post_handle_nopinyin(self, chars, style, heteronym,
                              errors, strict,
@@ -297,10 +301,10 @@ class DefaultConverter(Converter):
         if num not in PINYIN_DICT:
             return self.handle_nopinyin(
                 han, style=style, errors=errors,
-                heteronym=heteronym, strict=strict)
+                heteronym=strict, strict=heteronym)
 
         pys = PINYIN_DICT[num].split(',')  # 字的拼音列表
-        return [pys]
+        return pys[0]
 
     def _convert_style(self, han, pinyin, style, strict, default,
                        **kwargs):
