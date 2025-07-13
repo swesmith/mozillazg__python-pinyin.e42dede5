@@ -146,7 +146,6 @@ class ToneSandhiMixin(object):
         for i, h in enumerate(han):
             current_pinyin = tone2_pinyin_list[i]
             if h == '一' and i < len(han) - 1:
-                next_pinyin = tone2_pinyin_list[i + 1]
                 if '4' in next_pinyin:
                     tone2_pinyin_list[i] = current_pinyin.replace('4', '2')
                     changed = True
