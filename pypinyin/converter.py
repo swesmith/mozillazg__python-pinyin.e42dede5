@@ -155,8 +155,7 @@ class DefaultConverter(Converter):
         """
         pass
 
-    def handle_nopinyin(self, chars, style, heteronym, errors,
-                        strict, **kwargs):
+    def handle_nopinyin(self, chars, style, heteronym, errors, strict, **kwargs):
         """处理没有拼音的字符串。
 
         处理前会调用 ``pre_handle_nopinyin`` 方法，
@@ -173,37 +172,24 @@ class DefaultConverter(Converter):
         :rtype: list
         """
         pre_data = self.pre_handle_nopinyin(
-            chars, style, errors=errors, heteronym=heteronym, strict=strict)
-
+            chars, style=style, heteronym=heteronym, errors=errors, strict=strict)
         if pre_data is not None:
             py = pre_data
         else:
-            pre_data = chars
             py = self._convert_nopinyin_chars(
-                pre_data, style, errors=errors,
-                heteronym=heteronym, strict=strict)
+                chars, style=style, heteronym=heteronym, errors=errors, strict=strict)
+            if not py:
+                return []
+            if not isinstance(py, list):
+                py = [py]
 
         post_data = self.post_handle_nopinyin(
-            chars, style, errors=errors, heteronym=heteronym, strict=strict,
-            pinyin=py)
+            chars, style=style, heteronym=heteronym, errors=errors,
+            strict=strict, pinyin=py)
         if post_data is not None:
             py = post_data
 
-        if not py:
-            return []
-        if isinstance(py, list):
-            # 包含多音字信息
-            if isinstance(py[0], list):
-                if heteronym:
-                    return py
-                # [[a, b], [c, d]]
-                # [[a], [c]]
-                return [[x[0]] for x in py]
-
-            return [[i] for i in py]
-        else:
-            return [[py]]
-
+        return py
     def post_handle_nopinyin(self, chars, style, heteronym,
                              errors, strict,
                              pinyin, **kwargs):
