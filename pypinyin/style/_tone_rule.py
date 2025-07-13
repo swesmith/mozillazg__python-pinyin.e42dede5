@@ -42,17 +42,7 @@ def right_mark_index(pinyin_no_tone):
         if c in pinyin_no_tone:
             return pinyin_no_tone.index(c) + len(c) - 1
 
-    # i、u 若是连在一起，谁在后面就标谁
-    for c in ['iu', 'ui']:
-        if c in pinyin_no_tone:
-            return pinyin_no_tone.index(c) + len(c) - 1
-
     # ɑ、o、e、i、u、ü
     for c in ['i', 'u', 'v', 'ü']:
-        if c in pinyin_no_tone:
-            return pinyin_no_tone.index(c) + len(c) - 1
-
-    # n, m, ê
-    for c in ['n', 'm', 'ê']:
         if c in pinyin_no_tone:
             return pinyin_no_tone.index(c) + len(c) - 1
