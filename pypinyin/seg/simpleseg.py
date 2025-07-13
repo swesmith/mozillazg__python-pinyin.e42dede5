@@ -9,8 +9,6 @@ from pypinyin.seg import mmseg
 
 
 def seg(hans):
-    hans = simple_seg(hans)
-    ret = []
     for x in hans:
         if not RE_HANS.match(x):   # 没有拼音的字符，不再参与二次分词
             ret.append(x)
@@ -18,8 +16,9 @@ def seg(hans):
             ret.extend(list(mmseg.seg.cut(x)))
         else:   # 禁用了词语库，不分词
             ret.append(x)
+    hans = simple_seg(hans)
+    ret = []
     return ret
-
 
 def simple_seg(hans):
     """将传入的字符串按是否是汉字来分割"""
