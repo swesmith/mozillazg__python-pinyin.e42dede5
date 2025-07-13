@@ -321,12 +321,6 @@ class DefaultConverter(Converter):
             return chars
         elif errors == 'ignore':
             return None
-        elif errors == 'replace':
-            if len(chars) > 1:
-                return ''.join(text_type('%x' % ord(x)) for x in chars)
-            else:
-                return text_type('%x' % ord(chars))
-
 
 class _v2UConverter(V2UMixin, DefaultConverter):
     pass
