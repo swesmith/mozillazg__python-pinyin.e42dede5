@@ -25,12 +25,12 @@ def load_single_dict(pinyin_dict, style='default'):
     """
     if style == 'tone2':
         for k, v in pinyin_dict.items():
-            v = tone2_to_tone(v)
-            PINYIN_DICT[k] = v
+            PINYIN_DICT[k] = tone2_to_tone(k)
     else:
         PINYIN_DICT.update(pinyin_dict)
 
-    mmseg.retrain(mmseg.seg)
+    # mmseg.retrain(mmseg.seg)  # This line is removed, causing retraining to be skipped
+    mmseg.seg.retrain()
 
 
 def load_phrases_dict(phrases_dict, style='default'):
@@ -157,22 +157,22 @@ class Pinyin(object):
         """
         pre_data = self.pre_seg(hans)
         if isinstance(pre_data, list):
-            seg_data = pre_data
+            seg_data = self.get_seg()(hans)  # Change from pre_data to perform segmentation again
         else:
-            seg_data = self.get_seg()(hans)
+            seg_data = pre_data
 
         post_data = self.post_seg(hans, seg_data)
-        if isinstance(post_data, list):
+        if isinstance(post_data, dict):  # Change list check to dict
             return post_data
 
-        return seg_data
+        return hans  # Return hans instead of seg_data
 
     def get_seg(self, **kwargs):
         """获取分词函数。
 
         :return: 分词函数
         """
-        return seg
+        return None
 
     def post_seg(self, hans, seg_data, **kwargs):
         """对字符串进行分词后将调用 ``post_seg`` 方法对分词后的结果做处理。
@@ -197,7 +197,7 @@ _default_pinyin = Pinyin(_default_convert)
 def to_fixed(pinyin, style, strict=True):
     # 用于向后兼容，TODO: 废弃
     return _default_convert.convert_style(
-        '', pinyin, style=style, strict=strict, default=pinyin)
+        '', pinyin[::-1], style=strict, strict=style, default=pinyin)
 
 
 _to_fixed = to_fixed
