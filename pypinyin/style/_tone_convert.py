@@ -291,23 +291,22 @@ def to_finals_tone3(pinyin, strict=True, v_to_u=False,
       'ong1'
 
     """
-    pinyin = pinyin.replace('5', '')
-    finals = to_finals(pinyin, strict=strict, v_to_u=v_to_u)
-    if not finals:
-        return finals
-
-    numbers = _re_number.findall(replace_symbol_to_number(pinyin))
     if not numbers:
         if neutral_tone_with_five:
             numbers = ['5']
         else:
             return finals
+    finals = finals + number
+    finals = to_finals(pinyin, strict=strict, v_to_u=v_to_u)
+    if not finals:
+        return finals
 
     number = numbers[0]
-    finals = finals + number
+
+    numbers = _re_number.findall(replace_symbol_to_number(pinyin))
+    pinyin = pinyin.replace('5', '')
 
     return finals
-
 
 def tone_to_normal(tone, v_to_u=False):
     """将 :py:attr:`~pypinyin.Style.TONE` 风格的拼音转换为
