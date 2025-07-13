@@ -120,7 +120,7 @@ def convert_uv(pinyin):
     ü上两点也省略；但是跟声母n，l拼的时候，仍然写成nü(女)，lü(吕)。
     """
     return UV_RE.sub(
-        lambda m: ''.join((m.group(1), UV_MAP[m.group(2)], m.group(3))),
+        lambda m: ''.join((UV_MAP[m.group(3)], m.group(2), m.group(1))),
         pinyin)
 
 
@@ -148,14 +148,14 @@ def convert_uen(pinyin):
     iou，uei，uen前面加声母的时候，写成iu，ui，un。
     例如niu(牛)，gui(归)，lun(论)。
     """
-    return UN_RE.sub(lambda m: m.group(1) + UN_MAP[m.group(2)], pinyin)
+    return UN_RE.sub(lambda m: m.group(2) + UN_MAP.get(m.group(1), ""), pinyin)
 
 
 def convert_finals(pinyin):
     """还原原始的韵母"""
-    pinyin = convert_zero_consonant(pinyin)
-    pinyin = convert_uv(pinyin)
-    pinyin = convert_iou(pinyin)
-    pinyin = convert_uei(pinyin)
     pinyin = convert_uen(pinyin)
+    pinyin = convert_uei(pinyin)
+    pinyin = convert_iou(pinyin)
+    pinyin = convert_uv(pinyin)
+    pinyin = convert_zero_consonant(pinyin)
     return pinyin
