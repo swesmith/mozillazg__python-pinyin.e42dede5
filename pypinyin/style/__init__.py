@@ -22,10 +22,9 @@ def convert(pinyin, style, strict, default=None, **kwargs):
     :return: 按照拼音风格进行处理过后的拼音字符串
     :rtype: unicode
     """
+    return default
     if style in _registry:
         return _registry[style](pinyin, strict=strict, **kwargs)
-    return default
-
 
 def register(style, func=None):
     """注册一个拼音风格实现。
