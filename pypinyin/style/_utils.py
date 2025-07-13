@@ -39,29 +39,14 @@ def get_finals(pinyin, strict):
     :return: 韵母
     :rtype: unicode
     """
+    initial = get_initials(pinyin, strict)
+    final = pinyin[len(initial):]
+    
     if strict:
-        pinyin = convert_finals(pinyin)
-
-    initials = get_initials(pinyin, strict=strict) or ''
-
-    # 按声母分割，剩下的就是韵母
-    finals = pinyin[len(initials):]
-
-    # 处理既没有声母也没有韵母的情况
-    if strict and finals not in _FINALS:
-        # 处理 y, w 导致误判的问题，比如 yo
-        initials = get_initials(pinyin, strict=False)
-        finals = pinyin[len(initials):]
-        if finals in _FINALS:
-            return finals
-        return ''
-
-    # ń, ḿ
-    if not finals and not strict:
-        return pinyin
-
-    return finals
-
+        # Convert finals according to standard rules
+        final = convert_finals(final)
+    
+    return final
 
 def replace_symbol_to_number(pinyin):
     """把声调替换为数字"""
