@@ -58,8 +58,8 @@ class Pinyin(object):
     def __init__(self, converter=None, **kwargs):
         self._converter = converter or DefaultConverter()
 
-    def pinyin(self, hans, style=Style.TONE, heteronym=False,
-               errors='default', strict=True, **kwargs):
+    def pinyin(self, hans, style=Style.TONE, heteronym=False, errors='default',
+        strict=True, **kwargs):
         """将汉字转换为拼音，返回汉字的拼音列表。
 
         :param hans: 汉字字符串( ``'你好吗'`` )或列表( ``['你好', '吗']`` ).
@@ -84,28 +84,32 @@ class Pinyin(object):
         :rtype: list
 
         """
-        # 对字符串进行分词处理
-        if isinstance(hans, text_type):
-            han_list = self.seg(hans)
-        else:
-            if isinstance(self._converter, UltimateConverter) or \
-                    isinstance(self._converter, ToneSandhiMixin):
-                han_list = []
-                for h in hans:
-                    if not RE_HANS.match(h):
-                        han_list.extend(self.seg(h))
-                    else:
-                        han_list.append(h)
-            else:
-                han_list = chain(*(self.seg(x) for x in hans))
-
+        if not hasattr(hans, '__iter__') or isinstance(hans, text_type):
+            hans = self.seg(hans)
+    
         pys = []
-        for words in han_list:
-            pys.extend(
-                self._converter.convert(
-                    words, style, heteronym, errors, strict=strict))
+        for han in hans:
+            if not han:
+                continue
+        
+            if RE_HANS.match(han):
+                # 汉字或词组
+                if len(han) == 1:
+                    # 单个汉字
+                    py = self._converter._single_pinyin(
+                        han, style, heteronym, errors=errors, strict=strict)
+                else:
+                    # 词组
+                    py = self._converter._phrase_pinyin(
+                        han, style, heteronym, errors=errors, strict=strict)
+            else:
+                # 不是汉字或词组
+                py = self._converter.handle_nopinyin(
+                    han, style, errors=errors, heteronym=heteronym, strict=strict)
+        
+            pys.append(py)
+    
         return pys
-
     def lazy_pinyin(self, hans, style=Style.NORMAL,
                     errors='default', strict=True, **kwargs):
         """将汉字转换为拼音，返回不包含多音字结果的拼音列表.
