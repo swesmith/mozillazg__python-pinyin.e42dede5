@@ -224,21 +224,6 @@ class DefaultConverter(Converter):
         """
         pass
 
-    def post_pinyin(self, han, heteronym, pinyin, **kwargs):
-        """找到汉字对应的拼音后，会调用 ``post_pinyin`` 方法。
-
-        如果返回值不为 ``None`` 会使用返回的结果作为 han 的拼音数据。
-
-        :param han: 单个汉字或者词语
-        :param heteronym: 是否需要处理多音字
-        :param pinyin: 单个汉字的拼音数据或词语的拼音数据 list
-        :type pinyin: list
-        :param kwargs: 其他关键字参数，暂时无用，用于以后扩展新的参数。
-        :return: ``None`` 或代替 ``pinyin`` 作为 han 的拼音 list。
-
-        """
-        pass
-
     def _phrase_pinyin(self, phrase, style, heteronym, errors, strict):
         """词语拼音转换.
 
@@ -326,7 +311,6 @@ class DefaultConverter(Converter):
                 return ''.join(text_type('%x' % ord(x)) for x in chars)
             else:
                 return text_type('%x' % ord(chars))
-
 
 class _v2UConverter(V2UMixin, DefaultConverter):
     pass
