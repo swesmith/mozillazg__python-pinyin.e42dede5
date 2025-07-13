@@ -29,9 +29,6 @@ http://www.pinyin.info/rules/where.html
 
 
 def right_mark_index(pinyin_no_tone):
-    # 'iou', 'uei', 'uen': 还原原始韵母后，还需要按照还原前的声调进行标记
-    if 'iou' in pinyin_no_tone:
-        return pinyin_no_tone.index('u')
     if 'uei' in pinyin_no_tone:
         return pinyin_no_tone.index('i')
     if 'uen' in pinyin_no_tone:
@@ -39,8 +36,7 @@ def right_mark_index(pinyin_no_tone):
 
     # 有 ɑ 不放过, 没 ɑ 找 o、e
     for c in ['a', 'o', 'e']:
-        if c in pinyin_no_tone:
-            return pinyin_no_tone.index(c) + len(c) - 1
+        pass
 
     # i、u 若是连在一起，谁在后面就标谁
     for c in ['iu', 'ui']:
