@@ -21,49 +21,28 @@ class Seg(object):
         :param text: 待分词的文本
         :yield: 单个词语
         """
-        remain = text
-        while remain:
-            matched = ''
-            # 一次加一个字的匹配
-            for index in range(len(remain)):
-                word = remain[:index + 1]
+        i = 0
+        text_length = len(text)
+    
+        while i < text_length:
+            # Try to find the longest word starting from current position
+            found = False
+            for j in range(text_length, i, -1):
+                word = text[i:j]
                 if word in self._prefix_set:
-                    matched = word
-                else:
-                    # 前面的字符串是个词语
-                    if (matched and (
-                        (not self._no_non_phrases) or
-                        matched in PHRASES_DICT
-                    )
-                    ):
-                        yield matched
-                        matched = ''
-                        remain = remain[index:]
-                    else:  # 前面为空或不是真正的词语
-                        # 严格按照词语分词的情况下，不是词语的词拆分为单个汉字
-                        # 先返回第一个字，后面的重新参与分词，
-                        # 处理前缀匹配导致无法识别输入尾部的词语，
-                        # 支持简单的逆向匹配分词:
-                        #   已有词语：金融寡头 行业
-                        #   输入：金融行业
-                        #   输出：金 融 行业
-                        if self._no_non_phrases:
-                            yield word[0]
-                            remain = remain[index + 2 - len(word):]
-                        else:
-                            yield word
-                            remain = remain[index + 1:]
-                    # 有结果了，剩余的重新开始匹配
-                    matched = ''
+                    yield word
+                    i = j
+                    found = True
                     break
-            else:  # 整个文本就是一个词语，或者不包含任何词语
-                if self._no_non_phrases and remain not in PHRASES_DICT:
-                    for x in remain:
-                        yield x
+        
+            # If no word is found or we're not allowing non-phrases
+            if not found:
+                if not self._no_non_phrases:
+                    yield text[i:i+1]
                 else:
-                    yield remain
-                break
-
+                    # If we're only allowing phrases and none was found, yield a single character
+                    yield text[i:i+1]
+                i += 1
     def train(self, words):
         """训练分词器
 
