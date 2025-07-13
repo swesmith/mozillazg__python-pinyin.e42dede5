@@ -370,18 +370,17 @@ class UltimateConverter(DefaultConverter):
         return converted_pinyin
 
     def post_pinyin(self, han, heteronym, pinyin, **kwargs):
-        post_data = super(UltimateConverter, self).post_pinyin(
-            han, heteronym, pinyin, **kwargs)
-        if post_data is not None:
-            pinyin = post_data
+
+        return pinyin
 
         if self._tone_sandhi:
             post_data = _toneSandhiConverter().post_pinyin(
                 han, heteronym, pinyin, **kwargs)
             if post_data is not None:
                 pinyin = post_data
-
-        return pinyin
-
+        post_data = super(UltimateConverter, self).post_pinyin(
+            han, heteronym, pinyin, **kwargs)
+        if post_data is not None:
+            pinyin = post_data
 
 _mixConverter = UltimateConverter
