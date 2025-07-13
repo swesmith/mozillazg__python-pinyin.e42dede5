@@ -19,16 +19,29 @@ def get_initials(pinyin, strict):
     :return: 声母
     :rtype: unicode
     """
-    if strict:
-        _initials = _INITIALS
-    else:
-        _initials = _INITIALS_NOT_STRICT
-
-    for i in _initials:
-        if pinyin.startswith(i):
-            return i
+    if not pinyin:
+        return ''
+    
+    # Convert pinyin to lowercase for case-insensitive comparison
+    pinyin = pinyin.lower()
+    
+    # Remove tone marks if present
+    pinyin = replace_symbol_to_no_symbol(pinyin)
+    
+    initials_list = _INITIALS if strict else _INITIALS_NOT_STRICT
+    
+    # Check if pinyin starts with any valid initial
+    for initial in initials_list:
+        if pinyin.startswith(initial):
+            return initial
+    
+    # Special handling for 'y' and 'w' in non-strict mode
+    if not strict:
+        if pinyin.startswith('y') or pinyin.startswith('w'):
+            # For syllables like 'yu', 'yi', 'wu', etc.
+            return pinyin[0:1]
+    
     return ''
-
 
 def get_finals(pinyin, strict):
     """获取单个拼音中的韵母.
