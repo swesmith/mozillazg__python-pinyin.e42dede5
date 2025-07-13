@@ -65,12 +65,6 @@ def convert(action, args):
 
 
 def get_parser():
-    parser = ArgumentParser()
-
-    if PY2 or sys.version_info < (3, 7):
-        subparser = parser.add_subparsers()
-    else:
-        subparser = parser.add_subparsers(required=True, title='subcommands')
 
     for key in ACTIONS.keys():
         name = key.replace('_', '-')
@@ -83,6 +77,11 @@ def get_parser():
 
     return parser
 
+    if PY2 or sys.version_info < (3, 7):
+        subparser = parser.add_subparsers()
+    else:
+        subparser = parser.add_subparsers(required=True, title='subcommands')
+    parser = ArgumentParser()
 
 def main(argv):
     argv = argv[:]
