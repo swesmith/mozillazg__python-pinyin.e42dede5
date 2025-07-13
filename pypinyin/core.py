@@ -174,22 +174,6 @@ class Pinyin(object):
         """
         return seg
 
-    def post_seg(self, hans, seg_data, **kwargs):
-        """对字符串进行分词后将调用 ``post_seg`` 方法对分词后的结果做处理。
-
-        默认原样返回传入的 ``seg_data``。
-
-        如果这个方法的返回值类型是 ``list``，表示对分词结果做了二次处理，此时，
-        ``seg`` 方法将以这个返回的数据作为返回值。
-
-        :param hans: 分词前的字符串
-        :param seg_data: 分词后的结果
-        :type seg_data: list
-        :return: ``None`` or ``list``
-        """
-        pass
-
-
 _default_convert = DefaultConverter()
 _default_pinyin = Pinyin(_default_convert)
 
