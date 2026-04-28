@@ -7,7 +7,7 @@ pytest
 pytest-cov
 pytest-random-order
 setuptools
-Sphinx>=3.0.4
+Sphinx>=7.4.7
 tox
 twine
 wheel>=0.21
